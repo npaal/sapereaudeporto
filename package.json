@@ -1,0 +1,8 @@
+{
+  "name": "sapereaudecorp",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web Sapere Aude Studio + admin + portofolio",
+  "engines": { "node": "22.x" },
+  "dependencies": { "@vercel/blob": "^3.0.1" }
+}

@@ -1,0 +1,75 @@
+{
+  const $ = s => document.querySelector(s), el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) n in e && n !== 'list' ? e[n] = v : e.setAttribute(n, v); e.append(...k); return e; };
+  const foto = v => !v ? '' : v.startsWith('/') ? v : `/assets/img/p-${v}.webp`, BHS = ['Indonesia', 'English', 'Melayu'], salin = o => JSON.parse(JSON.stringify(o));
+  let D, info = {}, kini = 'Kontak', kotor = false, no = 0;
+  async function api(a, isi, mentah) {
+    const r = await fetch('/api/admin?a=' + a, isi === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': mentah ? 'application/octet-stream' : 'application/json' }, body: mentah ? isi : JSON.stringify(isi) });
+    let j = {}; try { j = await r.json(); } catch (_) {} if (!r.ok) { if (r.status === 401 && D) { kabar('Sesi habis. Buka tab baru, masuk lagi, lalu simpan dari sini.'); } throw new Error(j.salah || 'Gagal terhubung. Coba lagi.'); } return j;
+  }
+  const kabar = t => $('#kabar').textContent = t;
+  const ubah = () => { kotor = true; $('#simpan').disabled = false; kabar('Ada perubahan yang belum disimpan'); };
+  addEventListener('beforeunload', e => { if (kotor) e.preventDefault(); });
+
+  /* ---------- masuk ---------- */
+  const kode = (location.hash.match(/^#mulai-([\w-]{20,})$/) || [])[1];
+  async function mulai() {
+    let s; try { s = await api('status'); } catch (e) { s = { masuk: false, gagal: e.message }; }
+    if (s.masuk) { info = s; D = gabung(s.isi); $('#pintu').hidden = true; $('#ruang').hidden = false; tab(); return; }
+    const baru = s.baru && kode; $('#pintu').hidden = false; $('#ruang').hidden = true;
+    $('#pj').textContent = baru ? 'Buat kata sandi admin' : 'Admin Sapere Aude'; $('#pk').textContent = baru ? 'Dipakai sekali saja. Minimal 10 karakter, simpan di tempat aman.' : s.baru ? 'Kata sandi belum dibuat. Buka tautan pembuatan sandi dulu.' : ''; $('#ulangi').hidden = !baru; $('#pb').textContent = baru ? 'Buat dan masuk' : 'Masuk'; $('#sandi').autocomplete = baru ? 'new-password' : 'current-password'; $('#ps').textContent = s.gagal || '';
+    $('#fmasuk').onsubmit = async e => { e.preventDefault(); if (baru && $('#sandi').value !== $('#sandi2').value) { $('#ps').textContent = 'Kedua kata sandi tidak sama.'; return; } $('#pb').disabled = true; $('#ps').textContent = ''; try { await api(baru ? 'mulai' : 'masuk', { sandi: $('#sandi').value, kode }); $('#fmasuk').reset(); history.replaceState(null, '', '/admin'); await mulai(); } catch (x) { $('#ps').textContent = x.message; } $('#pb').disabled = false; };
+  }
+  function gabung(i) { const d = salin({ whatsapp: SA.whatsapp, email: SA.email, karya: SA.karya, klien: SA.klien, tim: SA.tim, sosial: SA.sosial }), o = Object.assign(d, i || {}); o.teks = Object.assign(salin(TEKS), (i || {}).teks || {}); return o; }
+  $('#keluar').onclick = async () => { if (kotor && !confirm('Perubahan belum disimpan. Tetap keluar?')) return; kotor = false; try { await api('keluar', {}); } catch (_) {} location.reload(); };
+
+  /* ---------- isian ---------- */
+  function isian(o, k, nama, tipe = 'text', extra = {}) { const id = 'i' + ++no, i = el(tipe === 'area' ? 'textarea' : 'input', { id, value: o[k] || '', ...(tipe === 'area' ? { rows: 2 } : { type: tipe }), ...extra }); i.oninput = () => { o[k] = i.value; ubah(); }; return el('div', {}, el('label', { htmlFor: id }, nama), i); }
+  function tiga(o, k, nama, area) { const w = el('div', { className: 'tiga' }); if (!Array.isArray(o[k])) o[k] = ['', '', '']; BHS.forEach((b, n) => { const id = 'i' + ++no, i = el(area ? 'textarea' : 'input', { id, value: o[k][n] || '' }); if (area) i.rows = 4; i.oninput = () => { o[k][n] = i.value; ubah(); }; w.append(el('div', {}, el('label', { htmlFor: id }, nama, el('small', {}, b)), i)); }); return w; }
+  function pilih(o, k, nama, opsi, fn) { const id = 'i' + ++no, s = el('select', { id }); opsi.forEach(([v, t]) => s.append(el('option', { value: v }, t))); s.value = o[k]; s.onchange = () => { o[k] = s.value; ubah(); fn && fn(); }; return el('div', {}, el('label', { htmlFor: id }, nama), s); }
+  function cek(o, k, nama, fn) { const i = el('input', { type: 'checkbox', checked: o[k] !== false }); i.onchange = () => { o[k] = i.checked; ubah(); fn(); }; return el('label', { className: 'cek' }, i, nama); }
+  async function kecilkan(f) {
+    if (f.type === 'image/gif') return [f, 0, 0]; const u = URL.createObjectURL(f), m = new Image(); try { await new Promise((ok, no) => { m.onload = ok; m.onerror = () => no(new Error('Gambar tidak bisa dibaca. Pakai JPG, PNG, atau WebP.')); m.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
+    const s = Math.min(1, 1600 / Math.max(m.naturalWidth, m.naturalHeight)), c = el('canvas', { width: Math.round(m.naturalWidth * s), height: Math.round(m.naturalHeight * s) }); c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); return [await new Promise(r => c.toBlob(r, 'image/webp', .84)), c.width, c.height];
+  }
+  function gambar(o, fn) { const m = el('img', { src: foto(o.img), alt: '', hidden: !o.img }), p = el('p', { className: 'salah', role: 'status' }), id = 'i' + ++no, i = el('input', { type: 'file', accept: 'image/*', id }); i.onchange = async () => { const f = i.files[0]; if (!f) return; p.textContent = 'Mengunggah...'; try { const [b, w, h] = await kecilkan(f), r = await api('gambar', b, true); o.img = r.url; if ('w' in o || w) { o.w = w || 600; o.h = h || 600; } m.src = r.url; m.hidden = false; p.textContent = ''; ubah(); fn(); } catch (e) { p.textContent = e.message; } i.value = ''; }; return el('div', {}, el('label', { htmlFor: id }, 'Gambar'), el('div', { className: 'foto' }, m, i), p); }
+
+  /* daftar yang bisa ditambah, dihapus, diurutkan */
+  function daftar(judul, ket, arr, baru, muka, badan) {
+    const w = el('div'), L = el('div'); let buka = -1;
+    const gambarUlang = () => { L.replaceChildren(...arr.map((o, i) => { const kep = el('summary'), d = el('details', { open: i === buka }), segar = () => kep.replaceChildren(...muka(o)); segar(); const isi = el('div', { className: 'isi' }); d.ontoggle = () => { if (d.open && !isi.childNodes.length) isi.append(...badan(o, segar), el('div', { className: 'baris' }, tombol('Naik', () => tukar(i, -1), i === 0), tombol('Turun', () => tukar(i, 1), i === arr.length - 1), tombol('Hapus', () => { if (confirm('Hapus item ini?')) { arr.splice(i, 1); buka = -1; ubah(); gambarUlang(); } }, false, 'bahaya'))); }; isi.oninput = segar; d.append(kep, isi); return d; })); };
+    const tukar = (i, a) => { [arr[i], arr[i + a]] = [arr[i + a], arr[i]]; buka = i + a; ubah(); gambarUlang(); };
+    w.append(el('div', { className: 'atas' }, el('div', {}, el('h2', {}, judul), el('p', { className: 'ket' }, ket)), tombol('Tambah', () => { arr.unshift(baru()); buka = 0; ubah(); gambarUlang(); }, false, 'utama')), L); gambarUlang(); return w;
+  }
+  const tombol = (t, fn, mati, kls) => el('button', { type: 'button', onclick: fn, disabled: !!mati, className: kls || '' }, t);
+  const mini = o => o.img ? el('img', { className: 'mini', src: foto(o.img), alt: '', loading: 'lazy' }) : el('span', { className: 'mini' });
+  const judulnya = (a, b, tampil) => el('span', {}, el('b', {}, a), el('small', {}, b), ...(tampil === false ? [el('small', { className: 'mati' }, ' Disembunyikan')] : []));
+  const TOKOH = [['arah', 'Sutradara, megafon'], ['desain', 'Desainer, laptop'], ['foto', 'Fotografer'], ['video', 'Videografer'], ['ilus', 'Ilustrator, pensil besar'], ['tulis', 'Penulis, kertas'], ['web', 'Desainer web, tablet'], ['lukis', 'Pelukis, bawa lukisan'], ['suara', 'Sound, mic'], ['cahaya', 'Penata cahaya']], JENIS = [['foto', 'Foto'], ['video', 'Video'], ['desain', 'Desain']];
+
+  const HAL = {
+    Kontak: () => { const w = el('div', {}, el('h2', {}, 'Kontak dan media sosial')); w.append(isian(D, 'whatsapp', 'Nomor WhatsApp (contoh 6281234567890)', 'tel'), el('p', { className: 'ket' }, 'Semua tombol WhatsApp di web memakai nomor ini. Kalau kosong, tombol mengarah ke form pesan.'), isian(D, 'email', 'Email', 'email')); D.sosial.forEach(s => w.append(el('div', { className: 'kotak' }, el('h3', {}, s.nama), isian(s, 'teks', 'Tulisan'), isian(s, 'url', 'Tautan', 'url')))); return w; },
+    Karya: () => daftar('Portofolio di web utama', 'Urutan di sini sama dengan urutan di web.', D.karya, () => ({ img: '', type: 'foto', w: 600, h: 750, link: '', t: ['', '', ''] }), o => [mini(o), judulnya(o.t[0] || 'Karya baru', (JENIS.find(j => j[0] === o.type) || [])[1])], (o, s) => [gambar(o, s), tiga(o, 't', 'Judul'), pilih(o, 'type', 'Jenis', JENIS, s), isian(o, 'link', 'Tautan Instagram (boleh kosong)', 'url')]),
+    Klien: () => daftar('Klien', 'Matikan "Tampilkan" untuk menyembunyikan tanpa menghapus.', D.klien, () => ({ nama: '', img: '', ket: ['', '', ''], tampil: true }), o => [mini(o), judulnya(o.nama || 'Klien baru', o.ket[0], o.tampil)], (o, s) => [isian(o, 'nama', 'Nama klien'), gambar(o, s), tiga(o, 'ket', 'Yang dikerjakan'), cek(o, 'tampil', 'Tampilkan di web', s)]),
+    Tim: () => daftar('Tim', 'Nama kosong akan tampil sebagai "Nama menyusul".', D.tim, () => ({ tokoh: 'desain', nama: '', peran: ['', '', ''], bisa: ['', '', ''], tampil: true }), o => { const c = el('canvas', { className: 'mini' }); Crew.Potret(c, o.tokoh); return [c, judulnya(o.nama || 'Nama menyusul', o.peran[0], o.tampil)]; }, (o, s) => [isian(o, 'nama', 'Nama'), pilih(o, 'tokoh', 'Karakter sketsa', TOKOH, s), tiga(o, 'peran', 'Peran'), tiga(o, 'bisa', 'Keahlian'), cek(o, 'tampil', 'Tampilkan di web', s)]),
+    Teks: () => { const w = el('div', {}, el('h2', {}, 'Teks web')), L = el('div'), c = el('input', { type: 'search', id: 'cari' }), isi = () => { const q = c.value.toLowerCase(); L.replaceChildren(...Object.keys(TEKS).filter(k => !q || D.teks[k].join(' ').toLowerCase().includes(q)).map(k => el('div', { className: 'teks' }, tiga(D.teks, k, TEKS[k][0].slice(0, 44), TEKS[k][0].length > 60)))); }; c.oninput = isi; isi(); w.append(el('p', { className: 'ket' }, 'Semua tulisan di web utama, dalam tiga bahasa.'), el('div', { className: 'cari' }, el('label', { htmlFor: 'cari' }, 'Cari teks'), c), L); return w; },
+    Porto: porto,
+    Akun: () => { const w = el('div', {}, el('h2', {}, 'Akun')), a = { lama: '', baru: '' }, p = el('p', { className: 'salah', role: 'status' }), k = el('div', { className: 'kotak' }, el('h3', {}, 'Ganti kata sandi')); [['lama', 'Kata sandi lama', 'current-password'], ['baru', 'Kata sandi baru, minimal 10 karakter', 'new-password']].forEach(([n, t, ac]) => { const id = 'i' + ++no, i = el('input', { type: 'password', id, autocomplete: ac }); i.oninput = () => a[n] = i.value; k.append(el('label', { htmlFor: id }, t), i); }); k.append(el('div', { className: 'baris' }, tombol('Ganti kata sandi', async () => { try { await api('sandi', a); p.textContent = 'Kata sandi sudah diganti.'; } catch (e) { p.textContent = e.message; } })), p);
+      const r = el('div', { className: 'kotak' }, el('h3', {}, 'Versi sebelumnya'), el('p', { className: 'ket' }, 'Setiap kali menyimpan, versi lama disimpan di sini (15 terakhir).')); (info.riwayat || []).forEach(t => r.append(el('div', { className: 'baris' }, tombol('Muat versi ' + new Date(t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }), async () => { try { D = gabung((await api('versi', { t })).isi); ubah(); kabar('Versi lama dimuat. Tekan Simpan untuk memakainya.'); } catch (e) { kabar(e.message); } })))); if (!(info.riwayat || []).length) r.append(el('p', {}, 'Belum ada. Versi pertama muncul setelah kamu menyimpan dua kali.')); w.append(k, r); return w; }
+  };
+
+  /* ---------- porto.sapereaudecorp.com ---------- */
+  function porto() {
+    const w = el('div', {}, el('h2', {}, 'porto.sapereaudecorp.com')), s = el('p', { className: 'ket' }), p = el('p', { className: 'salah', role: 'status' }), i = el('input', { type: 'file', accept: '.html,text/html', id: 'fporto' });
+    const status = () => { const x = info.porto; s.textContent = x ? `Sekarang memakai file "${x.nama}" yang diunggah ${new Date(x.kapan).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}.` : 'Sekarang mengikuti sapereaudeporto.vercel.app. Setiap kali web itu berubah, porto ikut berubah.'; b.hidden = !x; };
+    const b = tombol('Kembali mengikuti sapereaudeporto.vercel.app', async () => { if (!confirm('File yang diunggah akan dihapus dan porto kembali mengikuti sapereaudeporto.vercel.app. Lanjut?')) return; try { await api('porto-github', {}); info.porto = null; status(); p.textContent = 'Selesai.'; } catch (e) { p.textContent = e.message; } });
+    i.onchange = async () => { const f = i.files[0]; if (!f) return; i.disabled = true; try {
+      let h = await f.text(); if (!/<html[\s>]/i.test(h)) throw new Error('Ini bukan file HTML.'); const re = /data:((?:image|video)\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)/gi, semua = [...new Map([...h.matchAll(re)].filter(m => m[2].length > 4000).map(m => [m[0], m])).values()]; let n = 0;
+      for (const m of semua) { p.textContent = `Mengunggah gambar ${++n} dari ${semua.length}...`; let g = await (await fetch(m[0])).blob(); if (g.size > 6e5 && /^image\/(png|jpe?g|webp)$/i.test(m[1])) g = (await kecilkan(g))[0]; if (g.size > 4.1e6) throw new Error('Ada file di dalam HTML yang lebih besar dari 4 MB. Kecilkan dulu, lalu unggah lagi.'); h = h.split(m[0]).join((await api('gambar', g, true)).url); }
+      p.textContent = 'Memasang halaman...'; if (h.length > 3.8e6) throw new Error('HTML masih terlalu besar setelah gambar dipisah.'); info.porto = (await api('porto', { html: h, nama: f.name })).porto; status(); p.textContent = `Terpasang. ${semua.length} gambar dipisah, ukuran halaman ${Math.ceil(info.porto.ukuran / 1024)} KB. Tampil dalam sekitar 1 menit.`;
+    } catch (e) { p.textContent = e.message; } i.disabled = false; i.value = ''; };
+    w.append(s, el('div', { className: 'kotak' }, el('h3', {}, 'Ganti isi porto'), el('p', { className: 'ket' }, 'Unggah file HTML hasil export dari Porto Builder. Tidak perlu GitHub, langsung tayang tanpa tombol Simpan.'), el('label', { htmlFor: 'fporto' }, 'File HTML'), i, p, el('div', { className: 'baris' }, b)), el('div', { className: 'baris' }, el('a', { href: '/porto-pratinjau', target: '_blank', rel: 'noopener' }, 'Lihat pratinjau porto'))); status(); return w;
+  }
+
+  function tab() { $('#tab').replaceChildren(...Object.keys(HAL).map(k => { const b = tombol(k, () => { kini = k; tab(); scrollTo(0, 0); }); if (k === kini) b.setAttribute('aria-current', 'page'); return b; })); $('#isi').replaceChildren(HAL[kini]()); }
+  $('#simpan').onclick = async () => { const b = $('#simpan'); b.disabled = true; kabar('Menyimpan...'); try { const r = await api('simpan', { isi: D }), hilang = D.karya.length - r.isi.karya.length; kotor = false; D = gabung(r.isi); const s = await api('status'); info = s; kabar('Tersimpan. Web berubah dalam beberapa detik.' + (hilang > 0 ? ` ${hilang} karya tanpa gambar tidak ikut disimpan.` : '')); } catch (e) { b.disabled = false; kabar(e.message); } };
+  mulai();
+}

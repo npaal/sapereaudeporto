@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin | Sapere Aude Studio</title>
+<link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
+<link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body>
+<section id="pintu" hidden>
+  <form id="fmasuk"><img src="/assets/img/logo.svg" width="64" height="64" alt=""><h1 id="pj">Admin Sapere Aude</h1><p id="pk"></p>
+    <input type="text" name="username" value="admin" autocomplete="username" hidden>
+    <label for="sandi">Kata sandi</label><input id="sandi" type="password" required minlength="10" autocomplete="current-password">
+    <div id="ulangi" hidden><label for="sandi2">Ulangi kata sandi</label><input id="sandi2" type="password" autocomplete="new-password"></div>
+    <button class="utama" id="pb">Masuk</button><p class="salah" id="ps" role="alert"></p></form>
+</section>
+
+<div id="ruang" hidden>
+  <header><a class="merek" href="/" target="_blank" rel="noopener"><img src="/assets/img/logo.svg" width="34" height="34" alt="">sapere aude <span>admin</span></a>
+    <nav id="tab" aria-label="Bagian"></nav>
+    <button type="button" id="keluar">Keluar</button></header>
+  <main id="isi"></main>
+  <footer id="bar"><p id="kabar" role="status"></p><a href="/" target="_blank" rel="noopener">Lihat web</a><button type="button" class="utama" id="simpan" disabled>Simpan</button></footer>
+</div>
+<noscript>Admin membutuhkan JavaScript.</noscript>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/text.js"></script>
+<script src="/assets/js/crew.js"></script>
+<script src="/assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "routes": [
+    { "src": "/(?!api/).*", "has": [{ "type": "host", "value": "porto.sapereaudecorp.com" }], "dest": "/api/porto" },
+    { "src": "/assets/fonts/.*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" }, "continue": true },
+    { "src": "/(admin|admin\\.html)", "headers": { "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", "Cache-Control": "no-store" }, "continue": true },
+    { "src": "/.*", "headers": { "X-Content-Type-Options": "nosniff", "Strict-Transport-Security": "max-age=31536000" }, "continue": true },
+    { "handle": "filesystem" },
+    { "src": "/admin/?", "dest": "/admin.html" },
+    { "src": "/porto-pratinjau/?", "dest": "/api/porto" },
+    { "src": "/.*", "status": 404, "dest": "/404.html" }
+  ]
+}
