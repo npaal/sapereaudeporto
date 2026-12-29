@@ -17,7 +17,11 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       if (a !== 'status') throw salah(405, 'Tidak dikenal.');
       const masuk = await M.sah(req), k = await M.kunci();
-      if (!masuk) return J(res, 200, { masuk: false, baru: M.perluSandi(k) });
+      if (!masuk) {
+        const baru = M.perluSandi(k), o = { masuk: false, baru };
+        if (baru) { if (!await S.baca('sistem/uji.txt')) await S.tulis('sistem/uji.txt', 'ok', 'text/plain'); o.simpanan = String(await S.baca('sistem/uji.txt')) === 'ok'; }
+        return J(res, 200, o);
+      }
       const riwayat = (await S.daftar('isi/riwayat/')).reverse().map(p => p.match(/(\d+)\.json$/)).filter(Boolean).map(m => +m[1]);
       return J(res, 200, { masuk: true, isi: await S.json('isi/kini.json'), riwayat, porto: await S.json('porto/info.json') });
     }

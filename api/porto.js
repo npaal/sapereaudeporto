@@ -4,7 +4,7 @@
 const S = require('../lib/simpan'), ASAL = 'https://sapereaudeporto.vercel.app/';
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Content-Type-Options', 'nosniff');
-  if (!String(req.headers.host || '').startsWith('porto.')) { res.setHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms'); res.setHeader('X-Robots-Tag', 'noindex'); }
+  if (!/^porto[.-]/.test(String(req.headers.host || ''))) { res.setHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms'); res.setHeader('X-Robots-Tag', 'noindex'); }
   try {
     const b = await S.baca('porto/index.html');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=60');
