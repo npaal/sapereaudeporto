@@ -23,6 +23,7 @@ section{padding:clamp(72px,9vw,150px) var(--g);position:relative}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--ink);color:#fff;padding:12px 16px}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px;background:var(--blue);color:#fff;font:700 18px Utama,Arial,sans-serif;letter-spacing:-.01em;text-decoration:none;border-radius:3px;transition:background .15s,color .15s,transform .15s}
 .btn:hover{background:var(--ink);color:#fff}.btn:active{transform:translateY(2px)}
+.btn.lainnya{margin-top:28px}
 .btn.putih{background:#fff;color:var(--deep)}.btn.putih:hover{background:var(--ink);color:#fff}
 .teks{display:inline-flex;align-items:center;min-height:48px;font-weight:600;text-decoration:underline;text-decoration-thickness:2px}
 .teks:hover{text-decoration-thickness:4px}

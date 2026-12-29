@@ -12,6 +12,7 @@ window.TEKS = {
   jeda: ['Jeda gerak', 'Pause motion', 'Jeda gerakan'], main: ['Jalankan gerak', 'Play motion', 'Mainkan gerakan'],
   p_h: ['Foto, video, dan desain kami', 'Our photos, videos and design', 'Foto, video dan reka bentuk kami'],
   p_p: ['Satu kepala, banyak tangan. Klik kameranya untuk memotret.', 'One head, many hands. Click the camera to take a shot.', 'Satu kepala, banyak tangan. Klik kamera untuk mengambil gambar.'],
+  p_btn: ['Lihat portofolio lainnya', 'See more of our work', 'Lihat portfolio lain'],
   f0: ['Semua', 'All', 'Semua'], f1: ['Foto', 'Photo', 'Foto'], f2: ['Video', 'Video', 'Video'], f3: ['Desain', 'Design', 'Reka bentuk'],
   ig: ['Buka di Instagram', 'Open on Instagram', 'Buka di Instagram'], prev: ['Sebelumnya', 'Previous', 'Sebelumnya'], next: ['Berikutnya', 'Next', 'Seterusnya'],
   k_h: ['Klien kami', 'Our clients', 'Klien kami'],
