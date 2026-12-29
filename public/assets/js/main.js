@@ -76,7 +76,7 @@
     ok.push({ a: 0, b: H.width, y: H.height - 48 }); return ok;
   }
   let P;
-  const mulai = () => { P = Crew.Panggung($('#home'), $('#panggung'), pijakan, { skala: w => w < 760 ? .6 : Math.min(1.02, .62 + w / 4600), jumlah: w => w < 500 ? 6 : w < 1000 ? 8 : 10 }); window.__P = P; P.jalan = jalan; };
+  const mulai = () => { P = Crew.Panggung($('#home'), $('#panggung'), pijakan, { skala: w => w < 760 || innerHeight < 520 ? .6 : Math.min(1.02, .62 + w / 4600), jumlah: w => w < 500 ? 6 : w < 1000 ? 8 : 10 }); window.__P = P; P.jalan = jalan; };
   (document.fonts ? document.fonts.load('800 100px Utama').then(mulai, mulai) : mulai());
 
   /* ---------- kepala kamera: tiap tangan bergerak sendiri ---------- */

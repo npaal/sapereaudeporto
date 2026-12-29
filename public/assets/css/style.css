@@ -8,7 +8,7 @@
 @font-face{font-family:Tangan;src:url(../fonts/script.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Jaket;src:url(../fonts/blackletter.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Tas;src:url(../fonts/inline.woff2) format('woff2');font-display:swap}
-:root{--blue:#1167c8;--deep:#0b3f86;--sky:#8fc6f7;--ink:#0b1117;--line:#dfe5ea;--g:clamp(18px,4.6vw,72px)}
+:root{--blue:#1167c8;--deep:#0b3f86;--sky:#8fc6f7;--ink:#0b1117;--line:#dfe5ea;--g:max(clamp(18px,4.6vw,72px),env(safe-area-inset-left),env(safe-area-inset-right))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:400 17px/1.6 Kedua,system-ui,sans-serif;overflow-x:clip}
@@ -43,11 +43,13 @@ nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
 
 /* home */
 #home .aksi{flex:none}
-#home{--f:min(18.1vw,31svh);background:var(--blue);color:#fff;height:100svh;min-height:640px;max-height:1080px;padding:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+/* Home disusun mengalir dari atas ke bawah, jadi isinya tidak bisa saling menimpa di layar mana pun.
+   --f: ukuran huruf besar, --o: ruang untuk orang yang berjalan di lantai */
+#home{--f:min(18.1vw,31svh);--o:128px;background:var(--blue);color:#fff;display:flex;flex-direction:column;min-height:min(100svh,1080px);padding:96px 0 calc(48px + var(--o));overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 #home canvas{position:absolute;inset:0;pointer-events:none;max-width:none;z-index:2}
-h1{position:absolute;left:0;right:0;top:27%;display:flex;justify-content:center;gap:.2em;font:800 var(--f)/1 Utama,Arial,sans-serif;letter-spacing:-.045em;white-space:nowrap}
-.script{position:absolute;right:var(--g);top:calc(27% + var(--f)*.98);font:400 clamp(38px,4.6vw,76px)/1 Tangan,cursive;white-space:nowrap}
-.bawah{position:absolute;left:var(--g);right:var(--g);bottom:clamp(170px,23vh,232px);display:flex;justify-content:space-between;align-items:end;gap:20px 40px;z-index:3;pointer-events:none}.bawah a{pointer-events:auto}
+h1{margin-top:auto;display:flex;justify-content:center;gap:.2em;font:800 var(--f)/1 Utama,Arial,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.script{align-self:flex-end;margin:0 var(--g) auto;padding-bottom:.35em;font:400 clamp(38px,4.6vw,76px)/1 Tangan,cursive;white-space:nowrap}
+.bawah{position:relative;margin:0 var(--g);display:flex;justify-content:space-between;align-items:end;gap:20px 40px;z-index:3;pointer-events:none}.bawah a{pointer-events:auto}
 .tanya{font:600 clamp(23px,2.3vw,36px)/1.12 Utama,Arial,sans-serif;letter-spacing:-.025em;max-width:19ch;text-wrap:balance}
 .lantai{position:absolute;inset:auto 0 0;height:48px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--g);font-size:15px;z-index:3}
 .lantai button{min-height:44px;font-weight:600;text-decoration:underline;white-space:nowrap}.lantai button:hover{color:var(--sky)}
@@ -142,7 +144,7 @@ footer{background:var(--blue);color:#fff;overflow:hidden;border-top:1px solid #f
 .kaki{position:relative;background:var(--blue);display:flex;justify-content:space-between;align-items:end;gap:30px;padding:60px var(--g) 34px}
 .sosial{text-align:right;flex:none}.sosial a{white-space:nowrap}.sosial h2{font-size:24px;letter-spacing:-.02em;margin-bottom:6px}.sosial a{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none}.sosial a b{font-weight:600}.sosial a:hover{text-decoration:underline}.sosial p{margin-top:12px;font-weight:600}
 
-#wa{position:fixed;right:18px;bottom:18px;z-index:15;box-shadow:0 0 0 3px #fff;transition:transform .25s,background .15s;transform:translateY(120px);visibility:hidden}#wa.on{transform:none;visibility:visible}
+#wa{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;box-shadow:0 0 0 3px #fff;transition:transform .25s,background .15s;transform:translateY(120px);visibility:hidden}#wa.on{transform:none;visibility:visible}
 dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(1080px,94vw);max-height:92vh;max-height:92dvh;overflow:auto}dialog::backdrop{background:rgba(11,17,23,.88)}
 dialog[open]{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 #bi{width:100%;max-height:92vh;object-fit:contain;background:var(--ink)}dialog>div{padding:28px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
@@ -152,13 +154,11 @@ dialog .nav{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 20px}dialog .nav
 @media(max-width:1000px){
   #buka{display:inline-flex;min-width:56px}
   nav{position:fixed;inset:66px 0 0;background:var(--blue);color:#fff;flex-direction:column;gap:0;padding:26px var(--g);visibility:hidden;transform:translateY(-14px);opacity:0;transition:.2s}
-  nav.on{visibility:visible;transform:none;opacity:1}nav a{justify-content:flex-start;font:800 clamp(38px,11vw,60px)/1.25 Utama,Arial,sans-serif;letter-spacing:-.04em}
+  nav.on{visibility:visible;transform:none;opacity:1}nav a{justify-content:flex-start;font:800 clamp(26px,min(11vw,8.5svh),60px)/1.25 Utama,Arial,sans-serif;letter-spacing:-.04em}
   #galeri{columns:3}#orang{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
-  h1{flex-direction:column;align-items:center;gap:0;top:19%;font-size:29vw;line-height:1.14}
-  .script{top:calc(19% + 68vw);right:0;left:0;text-align:center;font-size:clamp(38px,12vw,56px);white-space:normal;padding:0 8vw;line-height:.95}.merek{font-size:18px;white-space:nowrap}
-  .bawah{flex-direction:column;align-items:flex-start;bottom:150px;gap:12px}.tanya{font-size:22px}.bawah .teks{display:none}
+  .merek{font-size:18px;white-space:nowrap}
   .lantai{font-size:14px}
   .pembuka,#klien,#kerjaan,#tentang,#pesan{grid-template-columns:minmax(0,1fr)}
   .pembuka{padding-top:64px}#kepala{margin-top:0}
@@ -167,10 +167,24 @@ dialog .nav{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 20px}dialog .nav
   .gajah{width:74%;margin-top:34px}#layanan li{grid-template-columns:minmax(0,1fr)}#layanan button{grid-column:1;grid-row:auto;justify-self:start}
   .judul{padding-right:0;padding-top:0}.emblem{position:static;width:120px;margin-top:20px}
   #orang{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 0}#orang p{font-size:15px}
-  .patung{justify-self:center;width:66%}.atasnya{height:auto;margin:44px 0 0}.cat b{font-size:clamp(38px,11.500vw,56px)}#wa{padding:0 15px;right:12px;bottom:12px}#wa span{position:absolute;left:-999px}.jabat{width:calc(100% + 2*var(--g))}
+  .patung{justify-self:center;width:66%}.atasnya{height:auto;margin:44px 0 0}.cat b{font-size:clamp(38px,11.500vw,56px)}#wa{padding:0 15px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}#wa span{position:absolute;left:-999px}.jabat{width:calc(100% + 2*var(--g))}
   .dua{grid-template-columns:1fr}
   dialog[open]{grid-template-columns:minmax(0,1fr)}#bi{max-height:62vh}
 }
+@media(max-width:400px){.lantai{font-size:13px}.kaki{flex-direction:column;align-items:flex-start}.sosial{text-align:left}}
 @media(max-width:460px){header{gap:10px}header .merek span{display:none}}
-@media(max-height:760px) and (min-width:761px){h1{top:19%}.script{top:calc(19% + var(--f)*.98)}.bawah{bottom:158px}}
+/* home bertumpuk: HP tegak dan tablet tegak */
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){
+  #home{--f:min(29vw,15.5svh);--o:84px;padding-top:98px;min-height:100svh}
+  h1{flex-direction:column;align-items:center;gap:0;line-height:1.1}
+  .script{align-self:center;text-align:center;white-space:normal;text-wrap:balance;font-size:clamp(34px,min(10.5vw,6svh),84px);line-height:1}
+  .bawah{flex-direction:column;align-items:flex-start;gap:14px}.tanya{font-size:clamp(21px,3.4vw,34px)}
+}
+@media(max-width:600px){.bawah .teks{display:none}}
+@media(orientation:portrait) and (min-width:601px) and (max-width:1100px){#home{--f:min(27vw,19svh);--o:120px;padding-top:120px}}
+/* HP rebah */
+@media(orientation:landscape) and (max-height:520px){
+  #home{--f:min(15vw,31svh);--o:84px;padding-top:100px}.script{font-size:clamp(32px,4.4vw,44px)}.tanya{font-size:20px}
+  nav{overflow-y:auto}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}#galeri button{opacity:1;transform:none}}
